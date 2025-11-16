@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CollabMU - CS Study Groups & Collaboration</title>
+    <meta name="description" content="Connect with CS students, form study groups, and collaborate on projects and assignments" />
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    
+    <style>
+      * {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      }
+      
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      
+      /* Smooth transitions */
+      .view {
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+      }
+      
+      .view.active {
+        display: block;
+      }
+      
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      
+      /* Gradient backgrounds */
+      .gradient-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+      }
+      
+      .gradient-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+      }
+      
+      /* Hover effects */
+      .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      
+      /* Custom checkbox */
+      .task-checkbox {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #cbd5e1;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      
+      .task-checkbox:checked {
+        background-color: #10b981;
+        border-color: #10b981;
+        background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+      }
+      
+      /* Progress bar animation */
+      .progress-bar {
+        transition: width 1s ease-in-out;
+      }
+    </style>
+  </head>
+  
+  <body class="bg-slate-50 min-h-screen">
+    <!-- Navigation Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <!-- Logo -->
+          <div class="flex items-center">
+            <div class="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+              </svg>
+            </div>
+            <span class="ml-3 text-xl font-bold text-slate-900">CollabMU</span>
+          </div>
+          
+          <!-- Navigation Links -->
+          <div class="hidden md:flex space-x-1">
+            <button onclick="switchView('discover')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-view="discover">
+              Discover
+            </button>
+            <button onclick="switchView('form-team')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-view="form-team">
+              Form Team
+            </button>
+            <button onclick="switchView('dashboard')" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-view="dashboard">
+              Dashboard
+            </button>
+          </div>
+          
+          <!-- Mobile Menu Button -->
+          <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden pb-4 space-y-2">
+          <button onclick="switchView('discover'); toggleMobileMenu()" class="mobile-nav-btn block w-full text-left px-4 py-2 rounded-lg text-sm font-medium" data-view="discover">
+            Discover
+          </button>
+          <button onclick="switchView('form-team'); toggleMobileMenu()" class="mobile-nav-btn block w-full text-left px-4 py-2 rounded-lg text-sm font-medium" data-view="form-team">
+            Form Team
+          </button>
+          <button onclick="switchView('dashboard'); toggleMobileMenu()" class="mobile-nav-btn block w-full text-left px-4 py-2 rounded-lg text-sm font-medium" data-view="dashboard">
+            Dashboard
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- DISCOVERY VIEW -->
+      <div id="discover-view" class="view active">
+        <!-- Hero Section -->
+        <div class="gradient-primary rounded-2xl p-8 mb-8 text-white">
+          <h1 class="text-3xl md:text-4xl font-bold mb-3">Find Your Perfect Study Partner</h1>
+          <p class="text-lg text-blue-100 max-w-2xl">Connect with CS students for study groups, projects, and assignments. Ace your courses together.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <!-- Filters Sidebar -->
+          <aside class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-sm p-6 sticky top-24">
+              <h2 class="text-lg font-bold text-slate-900 mb-4">Filters</h2>
+              
+              <!-- Role Filter -->
+              <div class="mb-6">
+                <h3 class="text-sm font-semibold text-slate-700 mb-3">Role</h3>
+                <div class="space-y-2">
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Designer</span>
+                  </label>
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Developer</span>
+                  </label>
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Analyst</span>
+                  </label>
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Researcher</span>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Team Type Filter -->
+              <div class="mb-6">
+                <h3 class="text-sm font-semibold text-slate-700 mb-3">Team Type</h3>
+                <div class="space-y-2">
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Project Team</span>
+                  </label>
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Study Buddy</span>
+                  </label>
+                  <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 text-blue-600 rounded" checked onchange="applyFilters()">
+                    <span class="ml-2 text-sm text-slate-600">Hackathon</span>
+                  </label>
+                </div>
+              </div>
+              
+              <button onclick="resetFilters()" class="w-full px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                Reset Filters
+              </button>
+            </div>
+          </aside>
+          
+          <!-- Student Cards Grid -->
+          <div class="lg:col-span-3">
+            <div class="mb-4 flex items-center justify-between">
+              <p class="text-sm text-slate-600"><span id="studentCount">8</span> students available</p>
+              <select class="px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option>Most Relevant</option>
+                <option>Recently Active</option>
+                <option>Most Skills</option>
+              </select>
+            </div>
+            
+            <div id="studentGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Student cards will be inserted here by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- FORM TEAM VIEW -->
+      <div id="form-team-view" class="view">
+        <div class="max-w-3xl mx-auto">
+          <!-- Header -->
+          <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 gradient-primary rounded-2xl mb-4">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Create a New Team</h1>
+            <p class="text-slate-600">Fill in the details to launch your collaborative project</p>
+          </div>
+          
+          <!-- Form Card -->
+          <div class="bg-white rounded-2xl shadow-sm p-8">
+            <form id="teamForm" onsubmit="createTeam(event)">
+              <!-- Team Name -->
+              <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Team Name *</label>
+                <input 
+                  type="text" 
+                  id="teamName"
+                  required
+                  placeholder="e.g., OS Study Group, DBMS Project Team"
+                  class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              
+              <!-- Project Goal -->
+              <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Project Goal *</label>
+                <textarea 
+                  id="projectGoal"
+                  required
+                  rows="4"
+                  placeholder="Describe your study goals or project objectives (e.g., Prepare for OS midterm, Build a database management system...)"
+                  class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                ></textarea>
+              </div>
+              
+              <!-- Required Skills -->
+              <div class="mb-6">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Required Skills</label>
+                <div class="space-y-2 mb-3">
+                  <div id="selectedSkills" class="flex flex-wrap gap-2">
+                    <!-- Selected skills will appear here -->
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <input 
+                    type="text" 
+                    id="skillInput"
+                    placeholder="Type a skill and press Enter"
+                    class="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    onkeypress="addSkill(event)"
+                  />
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onclick="addQuickSkill('Operating Systems')" class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100">+ Operating Systems</button>
+                  <button type="button" onclick="addQuickSkill('Database')" class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100">+ Database</button>
+                  <button type="button" onclick="addQuickSkill('Algorithms')" class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100">+ Algorithms</button>
+                  <button type="button" onclick="addQuickSkill('Java')" class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100">+ Java</button>
+                </div>
+              </div>
+              
+              <!-- Team Size -->
+              <div class="mb-8">
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Expected Team Size</label>
+                <select class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option>2-3 members</option>
+                  <option selected>4-5 members</option>
+                  <option>6-8 members</option>
+                  <option>9+ members</option>
+                </select>
+              </div>
+              
+              <!-- Submit Button -->
+              <button 
+                type="submit"
+                class="w-full gradient-primary text-white font-semibold py-4 rounded-xl hover:shadow-lg transition-all transform hover:scale-[1.02]"
+              >
+                Launch Team 🚀
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      
+      <!-- DASHBOARD VIEW -->
+      <div id="dashboard-view" class="view">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+          <div>
+            <h1 class="text-3xl font-bold text-slate-900 mb-2" id="dashboardTeamName">OS Study Group</h1>
+            <p class="text-slate-600">Active since November 2025</p>
+          </div>
+          <button class="mt-4 md:mt-0 px-6 py-3 gradient-primary text-white font-semibold rounded-xl hover:shadow-lg transition-all">
+            Invite Members
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left Column: Project Overview & Tasks -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Project Overview Card -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+              <h2 class="text-xl font-bold text-slate-900 mb-6">Project Overview</h2>
+              
+              <!-- Team Members -->
+              <div class="mb-6">
+                <h3 class="text-sm font-semibold text-slate-700 mb-3">Team Members</h3>
+                <div class="flex flex-wrap gap-4">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 gradient-primary rounded-full flex items-center justify-center text-white font-semibold">
+                      PP
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">Priya Patel</p>
+                      <p class="text-xs text-slate-500">Team Lead</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center text-white font-semibold">
+                      RS
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">Rahul Sharma</p>
+                      <p class="text-xs text-slate-500">Developer</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
+                      AR
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">Ananya Reddy</p>
+                      <p class="text-xs text-slate-500">Frontend Developer</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-semibold">
+                      AK
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-slate-900">Arjun Kumar</p>
+                      <p class="text-xs text-slate-500">Data Scientist</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Progress -->
+              <div class="mb-6">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-sm font-semibold text-slate-700">Overall Progress</h3>
+                  <span class="text-2xl font-bold text-blue-600" id="progressPercentage">65%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="progress-bar h-full gradient-primary rounded-full" id="progressBar" style="width: 65%"></div>
+                </div>
+              </div>
+              
+              <!-- Project Stats -->
+              <div class="grid grid-cols-3 gap-4">
+                <div class="text-center p-4 gradient-card rounded-xl">
+                  <p class="text-2xl font-bold text-slate-900">12</p>
+                  <p class="text-xs text-slate-600 mt-1">Tasks Total</p>
+                </div>
+                <div class="text-center p-4 gradient-card rounded-xl">
+                  <p class="text-2xl font-bold text-emerald-600">8</p>
+                  <p class="text-xs text-slate-600 mt-1">Completed</p>
+                </div>
+                <div class="text-center p-4 gradient-card rounded-xl">
+                  <p class="text-2xl font-bold text-orange-600">4</p>
+                  <p class="text-xs text-slate-600 mt-1">In Progress</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Tasks List -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+              <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-slate-900">Tasks & Milestones</h2>
+                <button class="px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                  + Add Task
+                </button>
+              </div>
+              
+              <div class="space-y-3" id="tasksList">
+                <!-- Tasks will be inserted here by JavaScript -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right Column: Activity Feed & Analytics -->
+          <div class="space-y-6">
+            <!-- Activity Feed -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+              <h2 class="text-lg font-bold text-slate-900 mb-4">Recent Activity</h2>
+              <div class="space-y-4" id="activityFeed">
+                <!-- Activity items will be inserted here by JavaScript -->
+              </div>
+            </div>
+            
+            <!-- Progress Tracker -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+              <h2 class="text-lg font-bold text-slate-900 mb-4">Progress Tracker</h2>
+              <div class="space-y-4">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-slate-700">This Week</span>
+                    <span class="text-sm font-bold text-emerald-600">+15%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full" style="width: 75%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-slate-700">Last Week</span>
+                    <span class="text-sm font-bold text-blue-600">+12%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-500 rounded-full" style="width: 60%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-slate-700">Previous Week</span>
+                    <span class="text-sm font-bold text-slate-600">+8%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-slate-500 rounded-full" style="width: 48%"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                <div class="flex items-start space-x-3">
+                  <div class="flex-shrink-0">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-900">Great momentum!</p>
+                    <p class="text-xs text-slate-600 mt-1">Your team is 15% ahead of schedule</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </main>
+
+    <script>
+      // ==================== DATA ====================
+      
+      const students = [
+        {
+          id: 1,
+          name: "Priya Patel",
+          role: "Full Stack Developer",
+          skills: ["Java", "Operating Systems", "Database"],
+          interests: ["OS Study Group", "DBMS Projects"],
+          teamType: "Study Group",
+          avatar: "PP",
+          color: "bg-gradient-to-br from-blue-500 to-cyan-500"
+        },
+        {
+          id: 2,
+          name: "Rahul Sharma",
+          role: "Backend Developer",
+          skills: ["Python", "Algorithms", "Data Structures"],
+          interests: ["Algorithm Study", "CS Projects"],
+          teamType: "Project Team",
+          avatar: "RS",
+          color: "bg-gradient-to-br from-emerald-500 to-teal-500"
+        },
+        {
+          id: 3,
+          name: "Ananya Reddy",
+          role: "Frontend Developer",
+          skills: ["JavaScript", "React", "Computer Networks"],
+          interests: ["CN Study Group", "Web Development"],
+          teamType: "Study Group",
+          avatar: "AR",
+          color: "bg-gradient-to-br from-purple-500 to-pink-500"
+        },
+        {
+          id: 4,
+          name: "Arjun Kumar",
+          role: "Data Scientist",
+          skills: ["Machine Learning", "Database", "Statistics"],
+          interests: ["ML Projects", "Data Analysis"],
+          teamType: "Assignment Group",
+          avatar: "AK",
+          color: "bg-gradient-to-br from-orange-500 to-red-500"
+        },
+        {
+          id: 5,
+          name: "Kavya Nair",
+          role: "Full Stack Developer",
+          skills: ["C++", "Operating Systems", "System Design"],
+          interests: ["OS Exam Prep", "System Programming"],
+          teamType: "Study Group",
+          avatar: "KN",
+          color: "bg-gradient-to-br from-indigo-500 to-purple-500"
+        },
+        {
+          id: 6,
+          name: "Vikram Singh",
+          role: "Developer",
+          skills: ["Java", "Algorithms", "Data Structures"],
+          interests: ["DSA Study Group", "Coding Practice"],
+          teamType: "Study Group",
+          avatar: "VS",
+          color: "bg-gradient-to-br from-cyan-500 to-blue-500"
+        },
+        {
+          id: 7,
+          name: "Sneha Desai",
+          role: "Backend Developer",
+          skills: ["Python", "Database", "Computer Networks"],
+          interests: ["DBMS Projects", "Network Programming"],
+          teamType: "Project Team",
+          avatar: "SD",
+          color: "bg-gradient-to-br from-green-500 to-emerald-500"
+        },
+        {
+          id: 8,
+          name: "Rohan Mehta",
+          role: "Full Stack Developer",
+          skills: ["JavaScript", "Operating Systems", "Algorithms"],
+          interests: ["OS Study Group", "Web Development"],
+          teamType: "Hackathon",
+          avatar: "RM",
+          color: "bg-gradient-to-br from-yellow-500 to-orange-500"
+        }
+      ];
+      
+      const tasks = [
+        { id: 1, title: "Complete OS assignment on process scheduling", status: "completed", assignee: "Priya Patel" },
+        { id: 2, title: "Review DBMS concepts for midterm", status: "completed", assignee: "Ananya Reddy" },
+        { id: 3, title: "Set up project repository", status: "completed", assignee: "Rahul Sharma" },
+        { id: 4, title: "Implement authentication system", status: "in-progress", assignee: "Rahul Sharma" },
+        { id: 5, title: "Complete Algorithm assignment on sorting", status: "in-progress", assignee: "Arjun Kumar" },
+        { id: 6, title: "Prepare for Computer Networks exam", status: "todo", assignee: "Priya Patel" },
+        { id: 7, title: "Finish Data Structures project", status: "todo", assignee: "Ananya Reddy" }
+      ];
+      
+      const activities = [
+        { user: "Rahul Sharma", action: "completed OS assignment", time: "2 hours ago", icon: "✅" },
+        { user: "Priya Patel", action: "shared DBMS notes", time: "4 hours ago", icon: "📚" },
+        { user: "Ananya Reddy", action: "commented on algorithm solution", time: "5 hours ago", icon: "💬" },
+        { user: "Arjun Kumar", action: "updated study schedule", time: "1 day ago", icon: "📊" },
+        { user: "Rahul Sharma", action: "pushed new code", time: "1 day ago", icon: "💻" }
+      ];
+      
+      let selectedSkills = [];
+      
+      // ==================== NAVIGATION ====================
+      
+      function switchView(viewName) {
+        // Hide all views
+        document.querySelectorAll('.view').forEach(view => {
+          view.classList.remove('active');
+        });
+        
+        // Show selected view
+        document.getElementById(viewName + '-view').classList.add('active');
+        
+        // Update navigation buttons
+        updateNavButtons(viewName);
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      
+      function updateNavButtons(activeView) {
+        // Desktop nav
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          if (btn.dataset.view === activeView) {
+            btn.classList.add('bg-blue-50', 'text-blue-600');
+            btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            btn.classList.remove('bg-blue-50', 'text-blue-600');
+            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+        
+        // Mobile nav
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          if (btn.dataset.view === activeView) {
+            btn.classList.add('bg-blue-50', 'text-blue-600');
+            btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            btn.classList.remove('bg-blue-50', 'text-blue-600');
+            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+      }
+      
+      function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        menu.classList.toggle('hidden');
+      }
+      
+      // ==================== DISCOVERY VIEW ====================
+      
+      function renderStudents() {
+        const grid = document.getElementById('studentGrid');
+        grid.innerHTML = students.map(student => `
+          <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-slate-100">
+            <div class="flex items-start space-x-4">
+              <div class="${student.color} w-14 h-14 rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                ${student.avatar}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-lg font-bold text-slate-900 mb-1">${student.name}</h3>
+                <p class="text-sm text-slate-600 mb-3">${student.role}</p>
+                
+                <div class="mb-3">
+                  <p class="text-xs font-semibold text-slate-700 mb-2">Skills:</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${student.skills.map(skill => `
+                      <span class="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">${skill}</span>
+                    `).join('')}
+                  </div>
+                </div>
+                
+                <div class="mb-4">
+                  <p class="text-xs font-semibold text-slate-700 mb-2">Interests:</p>
+                  <div class="flex flex-wrap gap-1">
+                    ${student.interests.map(interest => `
+                      <span class="px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">${interest}</span>
+                    `).join('')}
+                  </div>
+                </div>
+                
+                <button onclick="connectWithStudent('${student.name}')" class="w-full gradient-primary text-white font-semibold py-2 px-4 rounded-lg hover:shadow-md transition-all text-sm">
+                  Connect
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      function connectWithStudent(name) {
+        alert(`Connection request sent to ${name}! 🎉\n\nThey will be notified and can accept your request.`);
+      }
+      
+      function applyFilters() {
+        // In a real app, this would filter the students based on selected checkboxes
+        console.log('Filters applied');
+      }
+      
+      function resetFilters() {
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        applyFilters();
+      }
+      
+      // ==================== FORM TEAM VIEW ====================
+      
+      function addSkill(event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          const input = document.getElementById('skillInput');
+          const skill = input.value.trim();
+          
+          if (skill && !selectedSkills.includes(skill)) {
+            selectedSkills.push(skill);
+            input.value = '';
+            renderSkills();
+          }
+        }
+      }
+      
+      function addQuickSkill(skill) {
+        if (!selectedSkills.includes(skill)) {
+          selectedSkills.push(skill);
+          renderSkills();
+        }
+      }
+      
+      function removeSkill(skill) {
+        selectedSkills = selectedSkills.filter(s => s !== skill);
+        renderSkills();
+      }
+      
+      function renderSkills() {
+        const container = document.getElementById('selectedSkills');
+        container.innerHTML = selectedSkills.map(skill => `
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-600 text-white">
+            ${skill}
+            <button onclick="removeSkill('${skill}')" class="ml-2 hover:text-blue-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </span>
+        `).join('');
+      }
+      
+      function createTeam(event) {
+        event.preventDefault();
+        const teamName = document.getElementById('teamName').value;
+        const projectGoal = document.getElementById('projectGoal').value;
+        
+        // Update dashboard with new team name
+        document.getElementById('dashboardTeamName').textContent = teamName;
+        
+        // Show success message
+        alert(`🎉 Team "${teamName}" created successfully!\n\nRedirecting to your dashboard...`);
+        
+        // Switch to dashboard
+        setTimeout(() => {
+          switchView('dashboard');
+        }, 500);
+      }
+      
+      // ==================== DASHBOARD VIEW ====================
+      
+      function renderTasks() {
+        const container = document.getElementById('tasksList');
+        container.innerHTML = tasks.map(task => {
+          const isCompleted = task.status === 'completed';
+          const isInProgress = task.status === 'in-progress';
+          
+          let statusBadge = '';
+          if (isCompleted) {
+            statusBadge = '<span class="px-2 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">Completed</span>';
+          } else if (isInProgress) {
+            statusBadge = '<span class="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full">In Progress</span>';
+          } else {
+            statusBadge = '<span class="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-600 rounded-full">To Do</span>';
+          }
+          
+          return `
+            <div class="flex items-start space-x-3 p-4 rounded-lg hover:bg-slate-50 transition-colors">
+              <input 
+                type="checkbox" 
+                class="task-checkbox mt-1" 
+                ${isCompleted ? 'checked' : ''}
+                onchange="toggleTask(${task.id})"
+              />
+              <div class="flex-1">
+                <p class="text-sm font-medium ${isCompleted ? 'line-through text-slate-400' : 'text-slate-900'}">${task.title}</p>
+                <div class="flex items-center space-x-2 mt-1">
+                  <p class="text-xs text-slate-500">${task.assignee}</p>
+                  <span class="text-slate-300">•</span>
+                  ${statusBadge}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      function toggleTask(taskId) {
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+          if (task.status === 'completed') {
+            task.status = 'in-progress';
+          } else {
+            task.status = 'completed';
+          }
+          renderTasks();
+          updateProgress();
+        }
+      }
+      
+      function updateProgress() {
+        const completed = tasks.filter(t => t.status === 'completed').length;
+        const percentage = Math.round((completed / tasks.length) * 100);
+        
+        document.getElementById('progressPercentage').textContent = percentage + '%';
+        document.getElementById('progressBar').style.width = percentage + '%';
+      }
+      
+      function renderActivity() {
+        const container = document.getElementById('activityFeed');
+        container.innerHTML = activities.map(activity => `
+          <div class="flex items-start space-x-3">
+            <span class="text-2xl flex-shrink-0">${activity.icon}</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-slate-900">
+                <span class="font-semibold">${activity.user}</span>
+                <span class="text-slate-600"> ${activity.action}</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1">${activity.time}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      // ==================== INITIALIZATION ====================
+      
+      document.addEventListener('DOMContentLoaded', () => {
+        renderStudents();
+        renderTasks();
+        renderActivity();
+        updateNavButtons('discover');
+      });
+    </script>
+  </body>
+</html>
