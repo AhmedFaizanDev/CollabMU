@@ -80,7 +80,7 @@ export default function Auth() {
               </div>
             </div>
             <CardTitle className="text-3xl md:text-4xl font-display font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              CollabMU
+              Hackmate
             </CardTitle>
           </div>
           <CardDescription className="text-center text-base">

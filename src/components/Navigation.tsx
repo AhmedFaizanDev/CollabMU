@@ -27,7 +27,7 @@ export const Navigation = () => {
                 </div>
               </div>
               <span className="text-xl md:text-2xl font-display font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                CollabMU
+                Hackmate
               </span>
             </Link>
             <div className="hidden md:flex gap-2">

@@ -26,7 +26,7 @@ const Index = () => {
             </div>
           </div>
           <h1 className="text-5xl md:text-6xl font-display font-bold bg-gradient-to-r from-primary via-secondary to-primary bg-clip-text text-transparent">
-            CollabMU
+            Hackmate
           </h1>
         </div>
         

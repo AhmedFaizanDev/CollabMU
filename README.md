@@ -1,4 +1,4 @@
-# CollabMU - CS Study Groups & Collaboration
+# Hackmate - CS Study Groups & Collaboration
 
 ## Project info
 
